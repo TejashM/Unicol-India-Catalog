@@ -24,6 +24,7 @@ One file serves every dealer. The dealer is selected by a `?dealer=` parameter i
 | Anushka Sales | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=anushka` |
 | Safalta Trading Co | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=safalta` |
 | Shail Distributors (Indore) | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=shail` |
+| Atharv Sales (Jaipur) | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=atharv` |
 
 ## Adding a new dealer
 
