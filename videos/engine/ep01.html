@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<title>Unicol Glue Line — Ep 1 renderer</title>
+<style>
+@font-face{font-family:'BC';font-weight:600;src:url(../assets/fonts/barlow-condensed-latin-600-normal.woff2)}
+@font-face{font-family:'BC';font-weight:700;src:url(../assets/fonts/barlow-condensed-latin-700-normal.woff2)}
+@font-face{font-family:'BC';font-weight:800;src:url(../assets/fonts/barlow-condensed-latin-800-normal.woff2)}
+@font-face{font-family:'SS';font-weight:400;src:url(../assets/fonts/source-sans-3-latin-400-normal.woff2)}
+@font-face{font-family:'SS';font-weight:600;src:url(../assets/fonts/source-sans-3-latin-600-normal.woff2)}
+@font-face{font-family:'SS';font-weight:700;src:url(../assets/fonts/source-sans-3-latin-700-normal.woff2)}
+html,body{margin:0;background:#000}
+canvas{display:block}
+</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// ---------------------------------------------------------------- setup
+const W = 1080, H = 1920;
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const C = {
+  navy:'#004288', deep:'#001d40', teal:'#1fb5a7', tealL:'#8fe6dc', tealD:'#127a71',
+  white:'#ffffff', off:'#f4f7fb', grey:'#8a96a8', red:'#e5483b', green:'#2fbf71',
+  amber:'#f5a623', mdf:'#c9a36b', mdfD:'#9c7a48', mdfL:'#dcbd8a', steel:'#3a4250'
+};
+const logo = new Image(); logo.src = '../assets/unicol_logo.png';
+
+// ---------------------------------------------------------------- helpers
+const clamp = (v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const lerp = (a,b,t)=>a+(b-a)*t;
+const prog = (t,a,b)=>clamp((t-a)/(b-a));
+const eOut = t=>1-Math.pow(1-t,3);
+const eIO  = t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const eBack= t=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2)};
+const rnd = i=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x)};
+
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function txt(s,x,y,o={}){
+  g.save();
+  g.globalAlpha *= (o.a ?? 1);
+  g.font = `${o.w||700} ${o.s||48}px ${o.f||'BC'}`;
+  g.fillStyle = o.c||C.white; g.textAlign = o.al||'left'; g.textBaseline = o.bl||'alphabetic';
+  if (o.ls) g.letterSpacing = o.ls+'px';
+  g.fillText(s,x,y); g.restore();
+}
+function poly(pts,close){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));if(close)g.closePath();}
+function pill(label,x,y,o={}){ // returns width
+  g.save(); g.font=`${o.w||700} ${o.s||36}px ${o.f||'BC'}`;
+  const w = g.measureText(label).width + 48, h=(o.s||36)+30;
+  g.globalAlpha *= (o.a??1);
+  rr(x,y,w,h,h/2); g.fillStyle=o.bg||C.teal; g.fill();
+  if(o.stroke){g.strokeStyle=o.stroke;g.lineWidth=3;g.stroke();}
+  g.fillStyle=o.c||C.white; g.textBaseline='middle'; g.fillText(label,x+24,y+h/2+2);
+  g.restore(); return w;
+}
+function fadeIn(t,a,d=.5){return eOut(prog(t,a,a+d));}
+
+// ---------------------------------------------------------------- common layers
+function bgNavy(){
+  const gr=g.createLinearGradient(0,0,0,H); gr.addColorStop(0,'#00234d'); gr.addColorStop(1,'#00428a');
+  g.fillStyle=gr; g.fillRect(0,0,W,H);
+  g.fillStyle='rgba(255,255,255,0.05)';
+  for(let y=40;y<H;y+=60)for(let x=40;x<W;x+=60){g.beginPath();g.arc(x,y,2,0,7);g.fill();}
+}
+function bgWhite(){
+  const gr=g.createRadialGradient(W/2,H*.42,100,W/2,H*.42,1200); gr.addColorStop(0,'#ffffff'); gr.addColorStop(1,'#dfe7f2');
+  g.fillStyle=gr; g.fillRect(0,0,W,H);
+}
+function header(){
+  rr(56,84,236,136,24); g.fillStyle='#fff'; g.fill();
+  g.drawImage(logo,72,96,204,110);
+  txt('UNICOL GLUE LINE',1020,142,{al:'right',s:38,w:800,c:C.tealL,ls:2});
+  txt('EP 1 · MEMBRANE PRESSING',1020,188,{al:'right',s:32,w:600,a:.85});
+}
+function headline(t,main,sub){
+  const a=fadeIn(t,0.1,.5), dy=(1-a)*30;
+  txt(main,70,330+dy,{s:104,w:800,a});
+  if(sub) txt(sub,72,396+dy,{s:44,w:600,f:'SS',c:C.tealL,a:fadeIn(t,.35,.5)});
+}
+// big step badge e.g. "STEP 1"
+function stepHead(t,n,word,sub){
+  const a=fadeIn(t,0.1,.5), dy=(1-a)*30;
+  pill('STEP '+n, 70, 262+dy, {s:40,bg:C.teal,a});
+  txt(word,70,420+dy,{s:120,w:800,a});
+  if(sub) txt(sub,72,482+dy,{s:42,w:600,f:'SS',c:C.tealL,a:fadeIn(t,.35,.5)});
+}
+// data chip row
+function chips(t,list,y,start){
+  let x=70;
+  list.forEach((s,i)=>{const a=fadeIn(t,start+i*.35,.4); x+=pill(s,x,y+(1-a)*20,{s:38,bg:i%2?'rgba(255,255,255,.14)':C.teal,stroke:i%2?'rgba(255,255,255,.4)':null,a})+18;});
+}
+
+// ---------------------------------------------------------------- captions
+function wrap(s,maxW){
+  const words=s.split(' '),lines=[];let cur='';
+  for(const w of words){const tr=cur?cur+' '+w:w; if(g.measureText(tr).width>maxW&&cur){lines.push(cur);cur=w;}else cur=tr;}
+  if(cur)lines.push(cur); return lines;
+}
+function chunksOf(vo){
+  // split into caption chunks of <= ~12 words at punctuation
+  const parts=vo.match(/[^.!?]+[.!?]?/g).map(s=>s.trim()).filter(Boolean);
+  const out=[];
+  for(const p of parts){const w=p.split(' '); if(w.length<=13){out.push(p);continue;}
+    const n=Math.ceil(w.length/12), k=Math.ceil(w.length/n); for(let i=0;i<w.length;i+=k)out.push(w.slice(i,i+k).join(' '));}
+  return out;
+}
+function caption(sc,lt){
+  if(!sc.vo)return;
+  if(!sc._chunks){sc._chunks=chunksOf(sc.vo);sc._wc=sc._chunks.map(c=>c.split(' ').length);}
+  const total=sc._wc.reduce((a,b)=>a+b,0), span=sc.dur-0.4; let acc=0, idx=0;
+  for(let i=0;i<sc._chunks.length;i++){const end=(acc+sc._wc[i])/total*span; if(lt<end){idx=i;break;} acc+=sc._wc[i]; idx=i;}
+  g.font='600 46px SS';
+  const lines=wrap(sc._chunks[idx],780), lh=58, bh=lines.length*lh+40, by=1630-bh;
+  g.save(); rr(60,by,840,bh,22); g.fillStyle='rgba(0,18,42,0.78)'; g.fill();
+  g.fillStyle='#fff'; g.textBaseline='top'; lines.forEach((l,i)=>g.fillText(l,90,by+22+i*lh)); g.restore();
+}
+
+// ---------------------------------------------------------------- shared shapes
+function profile(x0,x1,yT,yB){ // routed front cross-section top contour, bottom-left -> bottom-right
+  const P=[],R=40,gr=30, step=6;
+  const line=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(d/step));for(let i=1;i<=n;i++)P.push([lerp(a[0],b[0],i/n),lerp(a[1],b[1],i/n)]);};
+  const arc=(cx,cy,r,a0,a1)=>{const n=14;for(let i=1;i<=n;i++){const a=lerp(a0,a1,i/n);P.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]);}};
+  P.push([x0,yB]); line([x0,yB],[x0,yT+R]); arc(x0+R,yT+R,R,Math.PI,1.5*Math.PI);
+  const g1=x0+(x1-x0)*.27, g2=x0+(x1-x0)*.73;
+  line(P[P.length-1],[g1-gr,yT]); arc(g1,yT,gr,Math.PI,0);
+  line(P[P.length-1],[g2-gr,yT]); arc(g2,yT,gr,Math.PI,0);
+  line(P[P.length-1],[x1-R,yT]); arc(x1-R,yT+R,R,1.5*Math.PI,2*Math.PI); line(P[P.length-1],[x1,yB]);
+  return P;
+}
+function offset(P,d){
+  return P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];let dx=b[0]-a[0],dy=b[1]-a[1];const L=Math.hypot(dx,dy)||1;return[p[0]+dy/L*d,p[1]-dx/L*d];});
+}
+function panelFill(P){poly(P,true);const gr=g.createLinearGradient(0,P[0][1]-160,0,P[0][1]);gr.addColorStop(0,C.mdfL);gr.addColorStop(1,C.mdfD);g.fillStyle=gr;g.fill();
+  // fibre speckle
+  g.save();poly(P,true);g.clip();g.fillStyle='rgba(90,60,25,.18)';for(let i=0;i<260;i++){g.fillRect(P[0][0]+rnd(i)*1000,P[0][1]-rnd(i+999)*170,3,2);}g.restore();}
+function bucket(cx,top,w,h,label,sub,o={}){
+  const bw=w*.85;
+  poly([[cx-w/2,top],[cx+w/2,top],[cx+bw/2,top+h],[cx-bw/2,top+h]],true);
+  const gr=g.createLinearGradient(cx-w/2,0,cx+w/2,0);gr.addColorStop(0,'#dfe5ee');gr.addColorStop(.4,'#ffffff');gr.addColorStop(1,'#c9d2df');g.fillStyle=gr;g.fill();
+  g.fillStyle=C.navy; poly([[cx-w/2+w*.035,top+h*.32],[cx+w/2-w*.035,top+h*.32],[cx+w/2-w*.06,top+h*.68],[cx-w/2+w*.06,top+h*.68]],true); g.fill();
+  txt(label,cx,top+h*.5,{al:'center',s:w*.13,w:800}); if(sub)txt(sub,cx,top+h*.62,{al:'center',s:w*.09,w:600,c:C.tealL});
+  g.beginPath();g.ellipse(cx,top,w/2,w*.1,0,0,7);g.fillStyle=o.fillTop||'#eef0f0';g.fill();g.strokeStyle='#aab4c3';g.lineWidth=5;g.stroke();
+  g.beginPath();g.arc(cx,top-10,w*.5,Math.PI*1.1,Math.PI*1.9);g.strokeStyle='#7d8899';g.lineWidth=5;g.stroke();
+}
+function bottle(x,y,ang,s=1,label='302'){
+  g.save();g.translate(x,y);g.rotate(ang);g.scale(s,s);
+  rr(-48,-150,96,170,18);g.fillStyle='#fbf3d2';g.fill();g.strokeStyle='#c9b56c';g.lineWidth=4;g.stroke();
+  rr(-20,-192,40,48,8);g.fillStyle='#fbf3d2';g.fill();g.stroke();
+  rr(-24,-206,48,20,6);g.fillStyle=C.navy;g.fill();
+  rr(-40,-110,80,80,8);g.fillStyle=C.navy;g.fill();
+  txt('HARDENER',0,-84,{al:'center',s:17,w:800});txt(label,0,-46,{al:'center',s:40,w:800,c:C.tealL});
+  g.restore();
+}
+function gaugeBar(x,y,w,t,{min,max,band,val,unit,label,fmt}){
+  const a=fadeIn(t,0,.4); g.save(); g.globalAlpha*=a;
+  txt(label,x,y-22,{s:38,w:700,c:C.tealL});
+  rr(x,y,w,34,17);g.fillStyle='rgba(255,255,255,.15)';g.fill();
+  const bx=x+(band[0]-min)/(max-min)*w, bw=(band[1]-band[0])/(max-min)*w;
+  rr(bx,y-6,bw,46,10);g.fillStyle='rgba(31,181,167,.35)';g.fill();g.strokeStyle=C.tealL;g.lineWidth=3;g.stroke();
+  const vw=Math.max(34,(val-min)/(max-min)*w); rr(x,y,vw,34,17); g.fillStyle=C.teal; g.fill();
+  txt(fmt?fmt(val):Math.round(val)+unit, x+vw, y+86,{al:'center',s:44,w:800});
+  txt(min+unit,x,y+86,{s:30,w:600,a:.6}); txt(max+unit,x+w,y+86,{al:'right',s:30,w:600,a:.6});
+  g.restore();
+}
+function sprayGun(x,y,s=1){
+  g.save();g.translate(x,y);g.scale(s,s);
+  rr(-90,-70,180,60,20);g.fillStyle='#cfd6e0';g.fill();
+  rr(-30,-10,44,110,12);g.fillStyle=C.steel;g.fill();
+  rr(-14,-100,28,40,6);g.fillStyle='#9aa5b5';g.fill();
+  rr(70,-56,40,32,8);g.fillStyle=C.steel;g.fill(); // nozzle pointing right originally; we rotate
+  g.restore();
+}
+function gunDown(x,y){ // gun pointing down, nozzle at (x,y)
+  g.save();g.translate(x,y);
+  rr(-34,-150,68,120,18);g.fillStyle='#cfd6e0';g.fill();
+  rr(-14,-36,28,36,6);g.fillStyle=C.steel;g.fill();
+  rr(30,-140,90,40,12);g.fillStyle=C.steel;g.fill(); // handle
+  rr(-24,-210,48,62,10);g.fillStyle='#9aa5b5';g.fill(); // cup/hose
+  g.restore();
+}
+
+// ---------------------------------------------------------------- scenes
+const S = [];
+function scene(o){S.push(o);}
+
+// 1 — Hook
+scene({min:7, header:true, vo:"That white kitchen shutter looks perfect today. Put it next to the hob, and in a few months the foil starts lifting at the edges. Let's stop that — before it happens.",
+draw(t,d){
+  bgNavy(); header();
+  const a=fadeIn(t,.1,.5);
+  txt('Why does the foil lift',70,330,{s:92,w:800,a}); txt('near the hob?',70,420,{s:92,w:800,c:C.tealL,a});
+  // counter
+  rr(40,1180,1000,46,8);g.fillStyle='#7b8798';g.fill();
+  // cooktop
+  rr(600,1140,420,44,10);g.fillStyle='#16191e';g.fill();
+  [[700,1150],[910,1150]].forEach(([x,y],i)=>{const gl=.6+.4*Math.sin(t*6+i);const gr=g.createRadialGradient(x,y,4,x,y,90);gr.addColorStop(0,`rgba(255,120,40,${.9*gl})`);gr.addColorStop(1,'rgba(255,80,20,0)');g.fillStyle=gr;g.beginPath();g.ellipse(x,y,95,26,0,0,7);g.fill();});
+  // heat shimmer
+  g.save();g.lineWidth=5;g.lineCap='round';
+  for(let k=0;k<6;k++){const x0=660+k*55;g.strokeStyle=`rgba(255,160,90,${.35+.15*Math.sin(t*3+k)})`;g.beginPath();
+    for(let y=1120;y>620;y-=10){const x=x0-(1120-y)*.22+Math.sin(y*.04-t*5+k)*14;y===1120?g.moveTo(x,y):g.lineTo(x,y);}g.stroke();}
+  g.restore();
+  // shutter
+  const sx=110,sy=540,sw=440,sh=620;
+  rr(sx,sy,sw,sh,18);const sg=g.createLinearGradient(sx,sy,sx+sw,sy+sh);sg.addColorStop(0,'#ffffff');sg.addColorStop(1,'#dfe5ec');g.fillStyle=sg;g.fill();
+  rr(sx+48,sy+48,sw-96,sh-96,30);g.strokeStyle='#cfd6df';g.lineWidth=12;g.stroke();
+  // gloss sweep
+  g.save();rr(sx,sy,sw,sh,18);g.clip();const gx=lerp(-300,800,(t%3.5)/3.5);g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.moveTo(sx+gx,sy);g.lineTo(sx+gx+70,sy);g.lineTo(sx+gx-180,sy+sh);g.lineTo(sx+gx-250,sy+sh);g.fill();g.restore();
+  // calendar
+  const ca=fadeIn(t,1.2,.4);g.save();g.globalAlpha*=ca;rr(760,560,220,190,16);g.fillStyle='#fff';g.fill();rr(760,560,220,56,16);g.fillStyle=C.red;g.fill();g.fillRect(760,596,220,20);
+  txt('MONTH',870,603,{al:'center',s:38,w:800});const m=1+Math.floor(5*prog(t,1.6,4.4));txt(String(m),870,722,{al:'center',s:104,w:800,c:C.deep});g.restore();
+  // peel
+  const p=eOut(prog(t,4.2,6)), s=170*p, cx=sx+sw, cy=sy;
+  if(p>0){
+    poly([[cx-s,cy],[cx,cy],[cx,cy+s]],true);g.fillStyle=C.mdf;g.fill();
+    g.save();g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=20;poly([[cx-s,cy],[cx,cy+s],[cx+s*.18,cy-s*.18]],true);g.fillStyle='#eef1f5';g.fill();g.restore();
+    const pr=40+14*Math.sin(t*8);g.beginPath();g.arc(cx-s*.2,cy+s*.2,pr+s*.3,0,7);g.strokeStyle=C.red;g.lineWidth=7;g.stroke();
+    pill('FOIL LIFTING',590,820,{s:44,bg:C.red,a:p});
+  }
+}});
+
+// 2 — Sting
+scene({min:5, header:false, vo:"This is Unicol Glue Line. Today: membrane pressing with Nunipur 7029.",
+draw(t){
+  bgWhite();
+  const s=lerp(.6,1,eBack(prog(t,.1,.9))), a=fadeIn(t,0,.4), lw=780*s, lh=lw*522/969;
+  g.save();g.globalAlpha*=a;g.drawImage(logo,W/2-lw/2,720-lh/2,lw,lh);g.restore();
+  const l=eIO(prog(t,.8,1.8));g.lineCap='round';g.lineWidth=14;g.strokeStyle=C.teal;g.beginPath();g.moveTo(150,1060);g.lineTo(150+780*l,1060);g.stroke();
+  txt('UNICOL GLUE LINE',W/2,1210,{al:'center',s:120,w:800,c:C.navy,a:fadeIn(t,1.4,.5),ls:3});
+  txt('EPISODE 1  ·  MEMBRANE PRESSING',W/2,1290,{al:'center',s:50,w:700,c:C.tealD,a:fadeIn(t,1.8,.5),ls:2});
+}});
+
+// 3 — What it is
+scene({min:12, header:true, vo:"Nunipur 7029 is a water-based polyurethane dispersion. It is made for bonding PVC and synthetic paper foils onto MDF and chipboard — the routed shutters, doors and panels you make on a 3D membrane press.",
+draw(t){
+  bgNavy(); header(); headline(t,'NUNIPUR 7029','Water-based polyurethane dispersion');
+  const slab=(x0,x1,y,h,top,front,side,alpha,dy)=>{const dx=140,dz=-100;y+=dy;g.save();g.globalAlpha*=alpha;
+    poly([[x0,y],[x1,y],[x1+dx,y+dz],[x0+dx,y+dz]],true);g.fillStyle=top;g.fill();
+    poly([[x1,y],[x1+dx,y+dz],[x1+dx,y+dz+h],[x1,y+h]],true);g.fillStyle=side;g.fill();
+    g.fillStyle=front;g.fillRect(x0,y,x1-x0,h);g.restore();};
+  const L=[{y:1080,h:120,top:C.mdfL,front:C.mdf,side:C.mdfD,lab:['MDF /','CHIPBOARD'],st:.4},
+           {y:900,h:18,top:'rgba(31,181,167,.92)',front:C.tealD,side:'#0d5f58',lab:['NUNIPUR','7029'],st:1.2},
+           {y:740,h:12,top:'#ffffff',front:'#dfe4ea',side:'#b9c2ce',lab:['PVC / PAPER','FOIL'],st:2.0}];
+  L.forEach(l=>{const a=fadeIn(t,l.st,.7);slab(100,620,l.y,l.h,l.top,l.front,l.side,a,-(1-a)*160);
+    const la=fadeIn(t,l.st+.5,.4);g.save();g.globalAlpha*=la;g.strokeStyle=C.tealL;g.lineWidth=3;g.setLineDash([8,8]);g.beginPath();g.moveTo(700,l.y-30);g.lineTo(790,l.y-30);g.stroke();g.restore();
+    txt(l.lab[0],800,l.y-36,{s:42,w:800,a:la});txt(l.lab[1],800,l.y+8,{s:42,w:800,c:C.tealL,a:la});});
+  chips(t,['3D MEMBRANE PRESS','ROUTED FRONTS · DOORS · PANELS'],1290,3.2);
+}});
+
+// 4 — Mix
+scene({min:13, header:true, vo:"Step one: mix. For fronts that must take heat — kitchens, and panels near appliances — add five to seven percent Hardener 302. Once mixed, you have six to eight hours of pot life at twenty degrees. So mix only what you will use in that time.",
+draw(t,d){
+  bgNavy(); header(); stepHead(t,1,'MIX','+ 5–7 % Hardener 302');
+  const bx=300, bt=790;
+  const pour=prog(t,2.2,5.5);
+  const top=`rgb(${Math.round(lerp(240,236,pour))},${Math.round(lerp(240,232,pour))},${Math.round(lerp(236,205,pour))})`;
+  bucket(bx,bt,340,330,'NUNIPUR','7029 · 20 kg',{fillTop:top});
+  // stir swirl
+  if(t>5.5){g.save();g.beginPath();g.ellipse(bx,bt,150,30,0,0,7);g.clip();g.strokeStyle='rgba(31,181,167,.6)';g.lineWidth=5;for(let k=0;k<3;k++){g.beginPath();g.ellipse(bx,bt,40+k*40,8+k*7,0,t*4+k,t*4+k+4);g.stroke();}g.restore();}
+  // bottle
+  const ba=fadeIn(t,.8,.5), tilt=-2.1*eIO(prog(t,1.4,2.2))*(1-eIO(prog(t,5.4,6.2)));
+  const px=540, py=740+ (1-ba)*-200;
+  g.save();g.globalAlpha*=ba;bottle(px,py,tilt,0.9);g.restore();
+  // stream from mouth
+  if(pour>0&&pour<1){const mX=px+ (0*Math.cos(tilt) - (-190*.9)*Math.sin(tilt)), mY=py+(0*Math.sin(tilt)+(-190*.9)*Math.cos(tilt));
+    g.strokeStyle='#f2df8f';g.lineWidth=12;g.lineCap='round';g.beginPath();g.moveTo(mX,mY);g.quadraticCurveTo(mX-20,mY+40,bx+40,bt);g.stroke();}
+  // gauge
+  const gv=lerp(0,6,eOut(pour));
+  gaugeBar(80,1210,560,t-2,{min:0,max:10,band:[5,7],val:gv,unit:' %',label:'HARDENER 302 DOSAGE',fmt:v=>v.toFixed(1)+' %'});
+  // pot-life clock
+  const ca=fadeIn(t,6,.5), cx=840, cy=900, r=120; g.save();g.globalAlpha*=ca;
+  g.beginPath();g.arc(cx,cy,r,0,7);g.fillStyle='rgba(255,255,255,.1)';g.fill();g.lineWidth=8;g.strokeStyle='#fff';g.stroke();
+  const a0=-Math.PI/2, ang=h=>a0+h/12*Math.PI*2;
+  g.beginPath();g.arc(cx,cy,r-24,ang(6),ang(8));g.lineWidth=26;g.strokeStyle='rgba(31,181,167,.5)';g.stroke();
+  const sw=8*eIO(prog(t,6.3,9));g.beginPath();g.arc(cx,cy,r-24,a0,ang(Math.max(.01,sw)));g.lineWidth=12;g.strokeStyle=C.tealL;g.stroke();
+  g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(ang(sw))*(r-40),cy+Math.sin(ang(sw))*(r-40));g.lineWidth=8;g.strokeStyle='#fff';g.lineCap='round';g.stroke();
+  txt('POT LIFE',cx,cy+r+60,{al:'center',s:40,w:800,c:C.tealL});txt('6–8 h @ 20 °C',cx,cy+r+110,{al:'center',s:46,w:800});
+  g.restore();
+}});
+
+// 5 — Spray
+const PROF = profile(130,950,930,1090);
+scene({min:13, header:true, vo:"Step two: spray, at thirty to sixty grams per square metre. Its high viscosity and good thixotropy keep the glue where you put it — on the face, and on the routed profiles and edges, where foils usually fail first.",
+draw(t,d){
+  bgNavy(); header(); stepHead(t,2,'SPRAY','30–60 g/m² · cover profiles & edges');
+  g.fillStyle='rgba(255,255,255,.12)';g.fillRect(60,1090,960,14);
+  panelFill(PROF);
+  const gp=eIO(prog(t,1,7)), gx=lerp(80,1000,gp);
+  // glue coat revealed behind gun
+  const coat=offset(PROF,7).filter(p=>p[0]<=gx+4);
+  if(coat.length>1){g.save();g.lineJoin='round';g.lineCap='round';g.strokeStyle=C.teal;g.lineWidth=14;g.shadowColor=C.tealL;g.shadowBlur=12;poly(coat);g.stroke();g.restore();}
+  // gun + cone
+  if(gp<1){const ny=760;g.save();const cg=g.createLinearGradient(0,ny,0,ny+170);cg.addColorStop(0,'rgba(143,230,220,.7)');cg.addColorStop(1,'rgba(143,230,220,0)');g.fillStyle=cg;poly([[gx-8,ny],[gx+8,ny],[gx+80,ny+170],[gx-80,ny+170]],true);g.fill();
+    for(let i=0;i<40;i++){const r1=rnd(i+Math.floor(t*30)*50),r2=rnd(i*7+Math.floor(t*30)*31);g.fillStyle='rgba(220,255,250,.9)';g.beginPath();g.arc(gx+(r1-.5)*150*r2,ny+r2*165,3,0,7);g.fill();}
+    g.restore();gunDown(gx,ny);}
+  // edge highlights after pass
+  const ea=fadeIn(t,7.3,.5);if(ea>0){g.save();g.globalAlpha*=ea;g.setLineDash([12,10]);g.strokeStyle=C.amber;g.lineWidth=5;
+    [[150,960],[930,960],[PROF[0][0]+(950-130)*.27,945],[PROF[0][0]+(950-130)*.73,945]].forEach(([x,y])=>{g.beginPath();g.arc(x,y,62,0,7);g.stroke();});g.restore();
+    txt('EDGES & PROFILES FULLY COATED',540,1170,{al:'center',s:44,w:800,c:C.amber,a:ea});}
+  gaugeBar(80,1290,700,t-1.5,{min:0,max:100,band:[30,60],val:lerp(0,45,eOut(prog(t,1.5,6))),unit:'',label:'COATING  g/m²',fmt:v=>Math.round(v)+' g/m²'});
+}});
+
+// 6 — Dry
+scene({min:8, header:true, vo:"Let the glue film dry fully. For the best bond, press the parts within eight hours of spraying.",
+draw(t,d){
+  bgNavy(); header(); stepHead(t,3,'DRY','Press within 8 h of spraying');
+  const px=120,py=600,pw=840,ph=520;
+  rr(px,py,pw,ph,26);g.fillStyle=C.mdf;g.fill();
+  g.save();rr(px,py,pw,ph,26);g.clip();g.fillStyle='rgba(90,60,25,.2)';for(let i=0;i<400;i++)g.fillRect(px+rnd(i)*pw,py+rnd(i+77)*ph,4,2);
+  rr(px+90,py+90,pw-180,ph-180,30);g.strokeStyle=C.mdfD;g.lineWidth=16;g.stroke();g.restore();
+  const k=eIO(prog(t,.8,5));
+  rr(px,py,pw,ph,26);g.fillStyle=`rgba(${Math.round(lerp(246,120,k))},${Math.round(lerp(246,220,k))},${Math.round(lerp(240,210,k))},${lerp(.93,.32,k)})`;g.fill();
+  // vapour
+  for(let i=0;i<14;i++){const ph2=(t*.6+rnd(i))%1, a=(1-k)*.7*(1-ph2);g.fillStyle=`rgba(255,255,255,${a})`;g.beginPath();g.arc(px+60+rnd(i+5)*(pw-120),py+40-ph2*140,8+ph2*10,0,7);g.fill();}
+  txt(k<.5?'MILKY WHITE (WET)':'CLEAR FILM (DRY)',540,py+ph/2+20,{al:'center',s:64,w:800,c:k<.5?C.deep:'#fff'});
+  // countdown bar
+  const by=1250, bw=840, f=eIO(prog(t,1.5,d-1));
+  txt('REACTIVATION WINDOW',120,by-24,{s:38,w:700,c:C.tealL});
+  rr(120,by,bw,36,18);g.fillStyle='rgba(255,255,255,.15)';g.fill();
+  rr(120,by,Math.max(36,bw*f*.98),36,18);g.fillStyle=C.teal;g.fill();
+  for(let h=0;h<=8;h+=2){const x=120+bw*h/8;txt(h+' h',x,by+84,{al:h===0?'left':h===8?'right':'center',s:32,w:700,a:.75});}
+}});
+
+// 7 — Press
+const PROF2 = profile(170,910,950,1100);
+const FOIL_T = (()=>{const o=offset(PROF2,-0).map(p=>p);const off=offset(PROF2,16);return [[90,1112],[150,1112],...off,[930,1112],[990,1112]];})();
+scene({min:11, header:true, vo:"Step four: press. Inside the membrane press, heat reactivates the dried glue at sixty to eighty degrees, and the membrane wraps the foil tightly over every contour.",
+draw(t,d){
+  bgNavy(); header(); stepHead(t,4,'PRESS','Glue line reactivates at 60–80 °C');
+  // table
+  rr(60,1112,960,56,8);g.fillStyle='#5a6476';g.fill();
+  panelFill(PROF2);
+  const temp=lerp(20,72,eIO(prog(t,1.2,5.5))), hot=prog(temp,55,70);
+  // glue layer
+  g.save();g.lineWidth=10;g.lineJoin='round';g.strokeStyle=hot>0?`rgb(${Math.round(lerp(31,120,hot))},${Math.round(lerp(181,255,hot))},${Math.round(lerp(167,240,hot))})`:C.teal;g.shadowColor=C.tealL;g.shadowBlur=30*hot;poly(offset(PROF2,6));g.stroke();g.restore();
+  // foil & membrane
+  const k=eIO(prog(t,2,6.5)), N=FOIL_T.length;
+  const foil=FOIL_T.map((p,i)=>{const fx=90+900*i/(N-1);return[lerp(fx,p[0],k),lerp(860,p[1],k)];});
+  const mem=offset(foil,14);
+  g.save();g.lineJoin='round';g.lineCap='round';
+  g.strokeStyle='#2a2f38';g.lineWidth=20;poly(mem);g.stroke();
+  g.strokeStyle='#ffffff';g.lineWidth=9;poly(foil);g.stroke();g.restore();
+  // lid & heat
+  const ly=lerp(560,640,eOut(prog(t,.3,1.4)));
+  rr(50,ly,980,90,12);g.fillStyle=C.steel;g.fill();txt('HEAT',540,ly+62,{al:'center',s:44,w:800,c:'#ffb47a'});
+  g.save();g.lineWidth=5;g.lineCap='round';for(let k2=0;k2<9;k2++){const x0=120+k2*105;g.strokeStyle=`rgba(255,150,80,${.5*prog(t,1,2)})`;g.beginPath();
+    for(let y=ly+100;y<ly+220;y+=8){const x=x0+Math.sin(y*.08-t*6+k2)*10;y===ly+100?g.moveTo(x,y):g.lineTo(x,y);}g.stroke();}g.restore();
+  gaugeBar(80,1290,800,t-1,{min:20,max:100,band:[60,80],val:temp,unit:' °C',label:'GLUE-LINE TEMPERATURE',fmt:v=>Math.round(v)+' °C'});
+}});
+
+// 8 — Glue line zoom
+scene({min:11, header:true, vo:"Inside the glue line, the hardener cross-links the polyurethane. Full strength builds over about seven days, giving heat resistance of seventy to ninety degrees, depending on the PVC foil and your process.",
+draw(t,d){
+  bgNavy(); header(); headline(t,'INSIDE THE GLUE LINE','Hardener 302 cross-links the polyurethane');
+  const cx=540,cy=820,r=330, a=eOut(prog(t,.2,1.2));
+  g.save();g.beginPath();g.arc(cx,cy,r*a,0,7);g.clip();
+  g.fillStyle='#04142c';g.fillRect(0,0,W,H);
+  g.fillStyle='rgba(255,255,255,.95)';g.fillRect(cx-r,cy-r,2*r,90); txt('PVC FOIL',cx,cy-r+62,{al:'center',s:40,w:800,c:C.deep});
+  g.fillStyle=C.mdf;g.fillRect(cx-r,cy+r-90,2*r,90); txt('MDF',cx,cy+r-30,{al:'center',s:40,w:800,c:C.deep});
+  const rows=5, ys=[...Array(rows)].map((_,i)=>cy-200+i*100), chain=(i,x)=>ys[i]+Math.sin(x*.025+i*1.7+t*.8)*22;
+  g.lineWidth=7;g.strokeStyle=C.teal;g.lineCap='round';
+  for(let i=0;i<rows;i++){g.beginPath();for(let x=cx-r;x<=cx+r;x+=8){const y=chain(i,x);x===cx-r?g.moveTo(x,y):g.lineTo(x,y);}g.stroke();}
+  const links=Math.floor(28*eIO(prog(t,2,d-2)));
+  for(let n=0;n<links;n++){const i=Math.floor(rnd(n)*(rows-1)), x=cx-r+60+rnd(n+40)*(2*r-120), y1=chain(i,x), y2=chain(i+1,x);
+    g.strokeStyle=C.amber;g.lineWidth=5;g.beginPath();g.moveTo(x,y1);g.lineTo(x,y2);g.stroke();
+    g.fillStyle='#fff';g.beginPath();g.arc(x,(y1+y2)/2,10,0,7);g.fill();}
+  g.restore();
+  g.beginPath();g.arc(cx,cy,r*a,0,7);g.lineWidth=14;g.strokeStyle='#fff';g.stroke();
+  // legend
+  const la=fadeIn(t,2.2,.4);g.save();g.globalAlpha*=la;g.strokeStyle=C.teal;g.lineWidth=7;g.beginPath();g.moveTo(90,1205);g.lineTo(150,1205);g.stroke();txt('Polyurethane',165,1218,{s:36,w:600,f:'SS'});
+  g.fillStyle='#fff';g.beginPath();g.arc(560,1205,10,0,7);g.fill();g.strokeStyle=C.amber;g.lineWidth=5;g.beginPath();g.moveTo(560,1180);g.lineTo(560,1230);g.stroke();txt('Hardener cross-link',590,1218,{s:36,w:600,f:'SS'});g.restore();
+  // stat cards
+  const ca=fadeIn(t,4,.5);g.save();g.globalAlpha*=ca;
+  rr(70,1280,440,190,22);g.fillStyle='rgba(255,255,255,.12)';g.fill();rr(570,1280,440,190,22);g.fill();
+  const day=1+Math.floor(6*eIO(prog(t,4.2,d-1.5)));
+  txt('FULL CURE',100,1340,{s:38,w:700,c:C.tealL});txt('DAY '+day+' / ~7',100,1430,{s:76,w:800});
+  txt('HEAT RESISTANCE*',600,1340,{s:38,w:700,c:C.tealL});txt('70–90 °C',600,1430,{s:76,w:800});
+  g.restore();
+  // footnote sits above caption box? caption covers 1440+; put it at top-right of card
+  txt('*depends on PVC type & process',1010,1262,{al:'right',s:28,w:600,f:'SS',a:ca*.8});
+}});
+
+// 9 — Three mistakes
+scene({min:16, header:true, vo:"Three mistakes to avoid. One: never let it freeze. Once frozen, the glue is completely damaged, so store it above five degrees and below thirty. Two: never use the mix after its pot life is over. Three: keep the wood, the room and the glue at eighteen to twenty-two degrees, with sixty-five to seventy-five percent humidity.",
+draw(t,d){
+  bgNavy(); header(); headline(t,'3 MISTAKES TO AVOID');
+  const per=(d-1)/3, idx=Math.min(2,Math.floor(Math.max(0,t-1)/per)), lt=Math.max(0,t-1-idx*per);
+  const cards=[
+    {bad:true, t1:'NEVER LET IT FREEZE',t2:'Frozen = completely damaged',t3:'Store 5–30 °C',icon:'freeze'},
+    {bad:true, t1:'DON’T USE AN OLD MIX',t2:'Pot life with Hardener 302',t3:'6–8 h @ 20 °C',icon:'clock'},
+    {bad:false,t1:'CONTROL THE SHOP FLOOR',t2:'Wood, room & glue 18–22 °C',t3:'Humidity 65–75 % RH',icon:'climate'}];
+  const c=cards[idx], sl=eOut(prog(lt,0,.5)), x=lerp(1080,90,sl);
+  g.save();g.translate(x-90,0);
+  rr(90,480,900,880,30);g.fillStyle='#fff';g.fill();
+  g.beginPath();g.arc(190,580,58,0,7);g.fillStyle=C.navy;g.fill();txt(String(idx+1),190,606,{al:'center',s:76,w:800});
+  txt(c.t1,280,604,{s:62,w:800,c:C.deep});
+  // icon
+  const ix=540, iy=860;
+  if(c.icon==='freeze'){bucket(ix,iy-110,260,260,'NUNIPUR','7029');g.strokeStyle='#5fb7ff';g.lineWidth=10;g.lineCap='round';for(let k=0;k<6;k++){const a=k*Math.PI/3+t*.5;g.beginPath();g.moveTo(ix+170,iy-150);g.lineTo(ix+170+Math.cos(a)*70,iy-150+Math.sin(a)*70);g.stroke();}}
+  if(c.icon==='clock'){g.beginPath();g.arc(ix,iy,150,0,7);g.fillStyle='#eef2f7';g.fill();g.lineWidth=12;g.strokeStyle=C.deep;g.stroke();
+    const a=-Math.PI/2+ (6+4*eIO(prog(lt,.5,2.5)))/12*Math.PI*2;g.beginPath();g.moveTo(ix,iy);g.lineTo(ix+Math.cos(a)*115,iy+Math.sin(a)*115);g.lineCap='round';g.stroke();
+    g.beginPath();g.arc(ix,iy,125,-Math.PI/2+Math.PI,-Math.PI/2+8/12*Math.PI*2);g.lineWidth=18;g.strokeStyle='rgba(31,181,167,.6)';g.stroke();
+    if(prog(lt,2,2.6)>0){for(let k=0;k<7;k++){g.fillStyle=`rgba(242,223,143,${prog(lt,2,2.6)})`;g.beginPath();g.arc(ix+190+Math.sin(k*2.1)*40,iy+60-k*22,16+k%3*6,0,7);g.fill();}}}
+  if(c.icon==='climate'){ // thermometer + drop
+    rr(ix-150,iy-150,50,260,25);g.fillStyle='#eef2f7';g.fill();g.lineWidth=8;g.strokeStyle=C.deep;g.stroke();
+    g.beginPath();g.arc(ix-125,iy+130,46,0,7);g.fillStyle=C.red;g.fill();rr(ix-137,iy-40,24,170,12);g.fill();
+    g.beginPath();g.moveTo(ix+130,iy-150);g.bezierCurveTo(ix+60,iy-40,ix+60,iy+110,ix+130,iy+110);g.bezierCurveTo(ix+200,iy+110,ix+200,iy-40,ix+130,iy-150);g.fillStyle='#5fb7ff';g.fill();}
+  // verdict
+  const v=eBack(prog(lt,.7,1.2));g.save();g.translate(860,700);g.scale(v,v);g.beginPath();g.arc(0,0,64,0,7);g.fillStyle=c.bad?C.red:C.green;g.fill();
+  g.strokeStyle='#fff';g.lineWidth=14;g.lineCap='round';g.beginPath();if(c.bad){g.moveTo(-26,-26);g.lineTo(26,26);g.moveTo(26,-26);g.lineTo(-26,26);}else{g.moveTo(-28,2);g.lineTo(-8,24);g.lineTo(30,-22);}g.stroke();g.restore();
+  txt(c.t2,540,1180,{al:'center',s:50,w:600,f:'SS',c:C.deep});
+  g.font='800 56px BC';const tw=g.measureText(c.t3).width+60;rr(540-tw/2,1225,tw,86,43);g.fillStyle=C.navy;g.fill();txt(c.t3,540,1287,{al:'center',s:56,w:800});
+  g.restore();
+}});
+
+// 10 — Clean & packs
+scene({min:7, header:true, vo:"Clean your spray equipment with hot water. Nunipur 7029 comes in twenty-kilo buckets and thousand-kilo tanks.",
+draw(t,d){
+  bgNavy(); header(); headline(t,'CLEAN & PACKS','Clean spray equipment with hot water');
+  // gun under hot water
+  gunDown(300,800);
+  g.save();g.strokeStyle='rgba(120,200,255,.8)';g.lineWidth=5;for(let k=0;k<10;k++){const y=(t*400+k*60)%260;g.beginPath();g.moveTo(260+k*8,520+y);g.lineTo(260+k*8,545+y);g.stroke();}g.restore();
+  for(let k=0;k<6;k++){const ph=(t*.5+k/6)%1;g.fillStyle=`rgba(255,255,255,${.35*(1-ph)})`;g.beginPath();g.arc(420+Math.sin(k*3+t)*30,780-ph*260,20+ph*30,0,7);g.fill();}
+  txt('HOT WATER',600,700,{s:64,w:800,c:C.tealL,a:fadeIn(t,.6,.4)});
+  // packs
+  const y0=1010;
+  const a1=eBack(prog(t,1.6,2.1)),a2=eBack(prog(t,2.2,2.7)),a3=eBack(prog(t,2.8,3.3));
+  g.save();g.translate(200,y0);g.scale(a1,a1);bucket(0,-40,190,190,'7029','');g.restore();
+  g.save();g.translate(540,y0);g.scale(a2,a2); // IBC
+  rr(-120,-110,240,230,10);g.fillStyle='#f2f4f7';g.fill();g.strokeStyle='#8a96a8';g.lineWidth=8;for(let k=-1;k<=1;k++){g.beginPath();g.moveTo(k*80,-110);g.lineTo(k*80,120);g.stroke();g.beginPath();g.moveTo(-120,k*75);g.lineTo(120,k*75);g.stroke();}
+  rr(-130,120,260,30,6);g.fillStyle='#5a6476';g.fill();g.restore();
+  g.save();g.translate(860,y0+60);g.scale(a3*.75,a3*.75);bottle(0,0,0,1);g.restore();
+  [[200,'20 kg','bucket',a1],[540,'1000 kg','tank',a2],[860,'0.5 kg','Hardener 302',a3]].forEach(([x,a,b,al])=>{txt(a,x,1250,{al:'center',s:64,w:800,a:clamp(al)});txt(b,x,1300,{al:'center',s:38,w:600,f:'SS',c:C.tealL,a:clamp(al)});});
+}});
+
+// 11 — End card
+scene({min:8, header:false, vo:"Want a trial on your own press? Talk to Unicol India. And follow for the next episode of Unicol Glue Line.",
+draw(t,d){
+  bgWhite();
+  const a=fadeIn(t,.1,.6), lw=640, lh=lw*522/969;
+  g.save();g.globalAlpha*=a;g.drawImage(logo,W/2-lw/2,300,lw,lh);g.restore();
+  txt('Book a trial',W/2,840,{al:'center',s:104,w:800,c:C.navy,a:fadeIn(t,.5,.5)});
+  txt('on your press',W/2,940,{al:'center',s:104,w:800,c:C.tealD,a:fadeIn(t,.7,.5)});
+  const ca=fadeIn(t,1.2,.5);
+  ['UNICOL INDIA PVT LTD','[ Phone / WhatsApp ]','[ Website ]','[ Email ]'].forEach((s,i)=>txt(s,W/2,1060+i*62,{al:'center',s:i?44:48,w:i?600:800,f:i?'SS':'BC',c:i?'#46536a':C.navy,a:ca}));
+  const na=fadeIn(t,2,.5);g.save();g.globalAlpha*=na;rr(60,1330,960,96,48);g.fillStyle=C.navy;g.fill();g.restore();
+  txt('NEXT ▸  Hot-melt EVA for edge banding',W/2,1393,{al:'center',s:46,w:700,a:na});
+}});
+
+// ---------------------------------------------------------------- timeline
+// Draft timing: from narration word count at ~2.35 words/s; replaced by real VO durations later.
+S.forEach(s=>{const w=s.vo.split(/\s+/).length; s.dur=Math.max(s.min, +(w/2.35+1.2).toFixed(2));});
+let acc=0; S.forEach(s=>{s.start=acc; acc+=s.dur;});
+window.TOTAL = acc;
+const XF=0.35;
+function drawScene(i,lt){const s=S[i]; s.draw(lt,s.dur); caption(s,lt);}
+window.renderFrame = function(T){
+  let i=S.findIndex(s=>T>=s.start && T<s.start+s.dur); if(i<0)i=S.length-1;
+  const lt=T-S[i].start;
+  g.save(); drawScene(i,lt); g.restore();
+  if(i>0 && lt<XF){g.save(); g.globalAlpha=1-lt/XF; drawScene(i-1,S[i-1].dur-0.001); g.restore();}
+  // draft tag
+  g.save(); txt('DRAFT v1 · silent preview',60,1700,{s:28,w:600,f:'SS',c:'rgba(255,255,255,.55)'}); g.restore();
+};
+window.timeline = ()=>S.map((s,i)=>({scene:i+1,start:+s.start.toFixed(2),dur:s.dur}));
+window.ready = Promise.all([
+  new Promise(r=>logo.complete?r():logo.onload=r),
+  ...['600 40px BC','700 40px BC','800 40px BC','400 40px SS','600 40px SS','700 40px SS'].map(f=>document.fonts.load(f))
+]);
+</script></body></html>
