@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MP Market Survey</title>
+<meta name="claude:search" content="A corporate magazine-style market survey report for Unicol India on edgebanding hot-melt adhesives in Madhya Pradesh. It shows who supplies the surveyed furniture makers today, monthly consumption in kg by account, three recommended target customers, competitor positioning and a go-to-market plan with the distributor. Brand-blue masthead, condensed headlines, ruled tables and bar charts, like a trade-magazine feature or an annual-report spread.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a corporate trade-magazine feature for a distributor meeting
+   IDEA the Unicol India house magazine, a field-intelligence issue on one state
+   PICTURE who supplies the market (one share bar) and the volume by account, targets marked
+   COLOUR white ground, Unicol blue #004288 masthead and accents, gold #C9A97A rule, competitor tones muted
+   TYPE Barlow Condensed 800 display (the catalogue's face) + Barlow text
+   LAYOUT masthead band; cover headline with figure strip; chart left with findings column right; three target columns; table + plan; small-print footer. Phone: one column in that order */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d131c);--ink:light-dark(#121a24,#e7ecf2);--mute:light-dark(#58636f,#9aa6b3);
+--rule:light-dark(#d9dee4,#2a3441);--panel:light-dark(#f2f5f9,#151d28);
+--blue:#004288;--blueInk:light-dark(#004288,#7fb0ea);--gold:#C9A97A;
+--kle:light-dark(#2f3b4a,#a9b6c6);--hen:light-dark(#b8463c,#e0786d);--jow:light-dark(#b88a2e,#dcb560);--loc:light-dark(#8b95a1,#6f7a87);--unk:light-dark(#cfd5dc,#3a4452)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(4vw,16px)}
+h1,h2,h3,.fig-n{font-family:'Barlow Condensed','Arial Narrow',sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+.mast{background:var(--blue);color:#fff;border-bottom:4px solid var(--gold)}
+.mast .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-block:14px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:150px;height:auto;display:block}
+.brand b{font:700 30px/1 'Barlow Condensed',sans-serif;color:var(--gold)}
+.issue{text-align:right;font-size:14px;line-height:1.35}
+.issue strong{display:block;font:700 24px/1.1 'Barlow Condensed',sans-serif}
+.cover{padding-block:clamp(28px,4vw,48px) 8px}
+.cover h1{font-size:clamp(34px,5vw,52px);font-weight:800;max-width:21ch;text-wrap:balance}
+.dek{font-size:19px;line-height:1.45;max-width:62ch;margin:14px 0 6px;color:var(--ink)}
+.by{font-size:14px;color:var(--mute);margin:0}
+.cov{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:end}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--ink)}
+.figs div{padding:14px 16px 14px 0;border-bottom:1px solid var(--rule)}
+.figs div:nth-child(even){border-left:1px solid var(--rule);padding-left:16px}
+.fig-n{font-size:clamp(30px,4vw,42px);font-weight:800;color:var(--blueInk);white-space:nowrap}
+.figs p{margin:4px 0 0;font-size:14px;color:var(--mute);line-height:1.35}
+section{padding-block:clamp(26px,3.5vw,44px)}
+h2{font-size:clamp(26px,3vw,34px);font-weight:800;max-width:30ch;text-wrap:balance}
+h2+.lede{color:var(--mute);margin:6px 0 18px;max-width:70ch}
+.two{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(20px,3vw,44px)}
+.share{display:flex;height:30px;border-radius:2px;overflow:hidden;margin:6px 0 8px}
+.share span{display:block;height:100%;border-right:2px solid var(--bg)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-bottom:22px}
+.legend i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}
+.sub{font:700 17px/1.2 'Barlow Condensed',sans-serif;margin:0 0 4px}
+.rows{display:grid;gap:7px}
+.row{display:grid;grid-template-columns:minmax(9em,13em) minmax(0,1fr);gap:12px;align-items:center}
+.nm{font-size:15px;line-height:1.2}
+.nm small{display:block;color:var(--mute);font-size:13px}
+.trk{position:relative;height:24px}
+.bar{position:absolute;left:0;top:3px;bottom:3px;border-radius:1px}
+.val{position:absolute;top:50%;transform:translateY(-50%);font-size:14px;font-weight:600;white-space:nowrap;padding-left:8px}
+.tag{font:700 12px/1 Barlow,sans-serif;color:#fff;background:var(--blue);padding:3px 6px;border-radius:2px;margin-left:6px;vertical-align:1px}
+.faded{opacity:.4}
+.side{border-top:2px solid var(--ink);padding-top:12px}
+.side h3{font-size:22px;font-weight:700;margin-bottom:8px}
+.side ol{margin:0;padding-left:1.2em}
+.side li{margin-bottom:10px}
+.side li::marker{font-weight:700;color:var(--blueInk)}
+.quote{margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--rule);font:700 22px/1.2 'Barlow Condensed',sans-serif;color:var(--blueInk)}
+.targets{background:var(--panel);border-block:1px solid var(--rule)}
+.tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:8px}
+.t{padding:4px clamp(14px,2vw,26px) 6px}
+.t:first-child{padding-left:0}.t:last-child{padding-right:0}
+.t+.t{border-left:1px solid var(--rule)}
+.t h3{font-size:30px;font-weight:800;color:var(--blueInk)}
+.t .kg{font:800 46px/1 'Barlow Condensed',sans-serif;margin:10px 0 2px}
+.t .kg small{font-size:20px;font-weight:700}
+.t .now{font-size:14px;color:var(--mute);margin:0 0 12px}
+.t p{margin:0 0 10px}
+.t .play{border-top:1px solid var(--rule);padding-top:10px;font-size:15px}
+.t .play b{color:var(--blueInk)}
+.sum{margin-top:18px;font-size:15px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font:700 15px/1.2 'Barlow Condensed',sans-serif;text-align:left;border-bottom:2px solid var(--ink);padding:8px 10px 6px 0}
+td{border-bottom:1px solid var(--rule);padding:9px 10px 9px 0;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td i{display:inline-block;width:10px;height:10px;margin-right:7px}
+.plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,32px);margin-top:6px}
+.plan div{border-top:2px solid var(--blue);padding-top:10px}
+.plan h3{font-size:21px;font-weight:700;margin-bottom:6px}
+.plan ul{margin:0;padding-left:1.1em;font-size:15px}
+.plan li{margin-bottom:5px}
+.kpi{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.kpi b{white-space:nowrap;color:var(--blueInk)}
+footer{border-top:4px solid var(--gold);background:var(--blue);color:#dfe8f3;font-size:13px;line-height:1.5}
+footer .wrap{padding-block:18px 22px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px}
+footer a{color:#fff}
+@media(max-width:860px){.cov{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}.tgrid,.plan{grid-template-columns:minmax(0,1fr)}.t,.t:first-child,.t:last-child{padding:16px 0}.t+.t{border-left:0;border-top:1px solid var(--rule)}footer .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.issue{text-align:left}.row{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 6px 6px 0}}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap">
+  <div class="brand" aria-label="Unicol India">
+    <svg viewBox="0 0 340 200" role="img" aria-label="Unicol logo">
+      <rect x="4" y="4" width="332" height="130" rx="65" fill="#fff" stroke="#004288" stroke-width="5"/>
+      <rect x="16" y="16" width="308" height="106" rx="53" fill="#004288"/>
+      <text x="168" y="69" text-anchor="middle" dominant-baseline="central" font-family="'Barlow Condensed','Arial Black',sans-serif" font-weight="800" font-size="64" fill="#fff">Unicol</text>
+      <text x="301" y="44" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#fff">®</text>
+      <text x="170" y="181" text-anchor="middle" font-family="'Barlow Condensed',Arial,sans-serif" font-weight="700" font-size="18" fill="#fff" letter-spacing="5">ADHESIVE TECHNOLOGIES</text>
+    </svg>
+    <b>India</b>
+  </div>
+  <div class="issue"><strong>Market Intelligence</strong>Madhya Pradesh · Edgebanding adhesives · December 2026</div>
+</div></header>
+
+<main>
+<div class="wrap cover"><div class="cov"><div>
+  <h1>Madhya Pradesh runs on premium glue, and three accounts open the door</h1>
+  <p class="dek">Furniture makers in Indore and Khandwa buy their edgebanding hot melt from Kleiberit, Henkel and Jowat, not from cheap local brands. Unicol India and Shail Distributors win here on local stock, technical service and cost per metre, starting with three accounts that hold half the open volume.</p>
+  <p class="by">Field survey by Satyendra Thakur, Sales Manager, Madhya Pradesh · Prepared for Shail Distributors</p>
+  </div><div class="figs" id="figs"></div></div>
+</div>
+
+<section class="wrap">
+  <div class="two">
+    <div>
+      <h2>Who supplies the market today</h2>
+      <p class="lede">Monthly consumption in kg for the 15 accounts that gave a figure, coloured by their current glue.</p>
+      <p class="sub">Share of recorded kg by current supplier</p>
+      <div class="share" id="share" role="img" aria-label="Share of recorded kg by current supplier"></div>
+      <div class="legend" id="legend"></div>
+      <p class="sub">kg a month by account · current glue → proposed Unicol grade</p>
+      <div class="rows" id="rows"></div>
+    </div>
+    <aside class="side">
+      <h3>What the survey found</h3>
+      <ol>
+        <li><b>Premium brands set the bar.</b> Kleiberit, Henkel and Jowat supply 86% of recorded volume; local brands only 5%.</li>
+        <li><b>Volume is concentrated.</b> Tempus, Pooja Wood and Precision Manufacturer use 125 kg each, half of the 750 kg open to Unicol.</li>
+        <li><b>One grade does most of the work.</b> Unibord 607M is the proposed replacement for 512.5 kg (68%) of the open volume.</li>
+        <li><b>Orders are small.</b> 6 of 15 measured accounts use 25 kg a month or less, so local stock and fast delivery matter more than price.</li>
+        <li><b>The gaps.</b> No prices recorded yet, and 11 of 26 accounts visited have no consumption figure.</li>
+      </ol>
+      <p class="quote">Kuber Furniture, on Kleiberit 779.6, has already agreed to try 607M. The upgrade pitch works against premium brands.</p>
+    </aside>
+  </div>
+</section>
+
+<section class="targets"><div class="wrap">
+  <h2>Three customers to target first</h2>
+  <p class="lede">Each is a 125 kg-a-month account, and each one won gives Shail a reference against a different competitor.</p>
+  <div class="tgrid">
+    <article class="t">
+      <h3>Pooja Wood</h3>
+      <p class="kg">125 <small>kg / month</small></p>
+      <p class="now">Indore · throughfeed · on Kleiberit 779.6 · Mr Bhuvnesh</p>
+      <p>The largest Kleiberit user in the survey. A measured win here is the proof case for the four other Kleiberit accounts, another 187.5 kg a month.</p>
+      <p class="play"><b>Play:</b> supervised trial of Unibord 607M with a Unicol technician, record grams per metre, then a monthly price for 125 kg.</p>
+    </article>
+    <article class="t">
+      <h3>Tempus</h3>
+      <p class="kg">125 <small>kg / month</small></p>
+      <p class="now">Indore · on Jowat 280.51 and 280.58 · Mr Balaji</p>
+      <p>The door is already open: Tempus has ordered 20 kg of Unibord 625 and 25 kg of 607M white for month-end. Two grades in one plant show off the premium range.</p>
+      <p class="play"><b>Play:</b> Satyendra on site for the first run, compare yield against Jowat, then quote the full 125 kg a month in both colours.</p>
+    </article>
+    <article class="t">
+      <h3>Precision Manufacturer</h3>
+      <p class="kg">125 <small>kg / month</small></p>
+      <p class="now">Indore · throughfeed · on Henkel KS 3566 · Mr Pankaj Meena</p>
+      <p>The largest Henkel user in the survey, marked a good prospect by Satyendra. Winning it gives a reference against Henkel, which holds 212.5 kg a month here.</p>
+      <p class="play"><b>Play:</b> find the Henkel KS 3566 price first, then trial 607M and quote on cost per running metre.</p>
+    </article>
+  </div>
+  <p class="sum">Together: 375 kg a month, about 4.5 t a year. Next in line: Kuber (62.5 kg, already ordering), Katariya and Krishna (50 kg each, both on Kleiberit 773.8).</p>
+</div></section>
+
+<section class="wrap">
+  <div class="two">
+    <div>
+      <h2>Unicol's answer to each competitor</h2>
+      <p class="lede">Recorded kg a month by current supplier, and the Unicol grade proposed against it.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Current supplier</th><th>Grades seen</th><th class="n">kg/month</th><th>Accounts</th><th>Unicol answer</th></tr></thead>
+        <tbody id="comp"></tbody>
+      </table></div>
+    </div>
+    <aside class="side">
+      <h3>How to sell it</h3>
+      <p>Customers compare price per kg. Unicol's yield claims only pay off per metre of edge:</p>
+      <p style="font:700 20px/1.25 'Barlow Condensed',sans-serif;color:var(--blueInk)">Cost per metre = price per kg × grams per metre ÷ 1000</p>
+      <p>Weigh the glue pot before and after a counted run at every trial, and put the figure in the quote beside the customer's current glue.</p>
+    </aside>
+  </div>
+</section>
+
+<section class="wrap" style="padding-top:0">
+  <h2>The plan with Shail Distributors</h2>
+  <p class="lede">Unicol brings the technical selling and the key accounts. Shail owns stock, orders, delivery and collection.</p>
+  <div class="plan">
+    <div><h3>Opening stock (proposal)</h3><ul>
+      <li>Unibord 607M natural: 625 kg</li><li>Unibord 607M white: 75 kg</li><li>Unibord 677: 125 kg</li><li>Unibord 625: 80 kg</li><li>Unibord 635P: 50 kg, for manual machines, once its TDS is confirmed</li></ul></div>
+    <div><h3>Who does what</h3><ul>
+      <li>Satyendra: trials, technical support, the three target accounts</li><li>Shail: stock, order-taking, same-week delivery, collection</li><li>Joint visits to the 7 accounts not yet measured</li><li>Record every competitor price in the market survey sheet</li></ul></div>
+    <div><h3>Targets (to agree)</h3><div class="kpi">
+      <b>30 days</b><span>70 kg firm orders delivered; trials done at all three targets</span>
+      <b>60 days</b><span>At least one target buying every month</span>
+      <b>90 days</b><span>250 kg a month through Shail, a third of the open volume</span></div></div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <div><b>Source and method.</b> WhatsApp visit reports by Satyendra Thakur covering 26 accounts (22 Indore area, 4 Khandwa), plus a follow-up on current glue and consumption for 13 of them. Converted at 1 bag = 25 kg; "2–3 bags" counted as 62.5 kg. KS grades are Henkel. Grade proposals are Satyendra's, checked against the Unicol catalogue. Prices paid are not yet recorded at any account.</div>
+  <div>Unicol India Pvt Ltd · Market Intelligence, December 2026<br>Full account list and action plan: <a href="https://claude.ai/artifact/VDQFZXftLbs816hp3kdGF3">MP survey tracker</a></div>
+</div></footer>
+
+<script>
+{
+const C={Kleiberit:'var(--kle)',Henkel:'var(--hen)',Jowat:'var(--jow)','Local brands':'var(--loc)','Not known':'var(--unk)'};
+const rows=[
+['Tempus','Jowat','Jowat 280.51/.58','625 + 607M white',125,1,1],
+['Pooja Wood','Kleiberit','Kleiberit 779.6','607M',125,1,1],
+['Precision Manufacturer','Henkel','Henkel KS 3566','607M',125,1,1],
+['Kuber Furniture','Kleiberit','Kleiberit 779.6','607M',62.5,1,0],
+['Agrawal Furniture (Khandwa)','Henkel','Henkel KS 351','not ready to change',62.5,0,0],
+['Katariya Furniture','Kleiberit','Kleiberit 773.8','607M',50,1,0],
+['Trinity Furniture','Jowat','Jowat 280.5','677',50,1,0],
+['Krishna Furniture','Kleiberit','Kleiberit 773.8','607M',50,1,0],
+['Deepak Enterprises','Not known','not recorded','607M',50,1,0],
+['Shri Ram Furniture','Not known','not recorded','677 or 607M',25,1,0],
+['Shree Hari Industries','Local brands','Supermelt','677',25,1,0],
+['Shah Industries (Khandwa)','Kleiberit','Kleiberit 773.8','607M',25,1,0],
+['Furneeds','Henkel','Henkel KS 351','607M',12.5,1,0],
+['Crown Modular Kitchens','Henkel','Henkel KS 3566','607M',12.5,1,0],
+['Vishvakarma Modular','Local brands','Super bond','677',12.5,1,0]
+].map(r=>({n:r[0],b:r[1],cur:r[2],g:r[3],kg:r[4],open:!!r[5],t:!!r[6]}));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>v.toLocaleString('en-IN',{maximumFractionDigits:1});
+const total=rows.reduce((s,r)=>s+r.kg,0);
+const open=rows.filter(r=>r.open).reduce((s,r)=>s+r.kg,0);
+const top=rows.filter(r=>r.t).reduce((s,r)=>s+r.kg,0);
+const byB={};rows.forEach(r=>{byB[r.b]=(byB[r.b]||0)+r.kg});
+const brands=Object.keys(byB).sort((a,b)=>byB[b]-byB[a]);
+const prem=['Kleiberit','Henkel','Jowat'].reduce((s,b)=>s+(byB[b]||0),0);
+const pct=v=>Math.round(v/total*100);
+document.getElementById('figs').innerHTML=[
+[fmt(total)+' kg','recorded consumption a month, 15 accounts'],
+[Math.round(prem/total*100)+'%','supplied by Kleiberit, Henkel and Jowat'],
+[fmt(open)+' kg','a month open to Unicol, '+fmt(open*12/1000)+' t a year'],
+[Math.round(top/open*100)+'%','of the open volume in three accounts']
+].map(f=>`<div><div class="fig-n">${esc(f[0])}</div><p>${esc(f[1])}</p></div>`).join('');
+document.getElementById('share').innerHTML=brands.map(b=>`<span style="width:${byB[b]/total*100}%;background:${C[b]}" title="${esc(b)}: ${fmt(byB[b])} kg"></span>`).join('');
+document.getElementById('legend').innerHTML=brands.map(b=>`<span><i style="background:${C[b]}"></i>${esc(b)} <b>${pct(byB[b])}%</b></span>`).join('');
+const max=Math.max(...rows.map(r=>r.kg));
+document.getElementById('rows').innerHTML=rows.map(r=>{const w=r.kg/max*62;return `<div class="row${r.open?'':' faded'}"><div class="nm">${esc(r.n)}${r.t?'<span class="tag">Target</span>':''}<small>${esc(r.cur)} → ${esc(r.g)}</small></div><div class="trk"><div class="bar" style="width:${w}%;background:${C[r.b]}"></div><span class="val" style="left:${w}%">${fmt(r.kg)} kg</span></div></div>`}).join('');
+const comp=[
+['Kleiberit','773.8, 779.6','Pooja Wood, Kuber, Katariya, Krishna, Shah','Unibord 607M'],
+['Henkel','KS 351, KS 3566','Precision, Agrawal, Furneeds, Crown','Unibord 607M'],
+['Jowat','280.5, 280.51, 280.58','Tempus, Trinity','Unibord 625, 607M white, 677'],
+['Local brands','Super bond, Supermelt','Shree Hari, Vishvakarma','Unibord 677'],
+['Not known','not recorded','Deepak, Shri Ram','607M or 677']];
+document.getElementById('comp').innerHTML=comp.map(c=>`<tr><td><i style="background:${C[c[0]]}"></i>${esc(c[0])}</td><td>${esc(c[1])}</td><td class="n">${fmt(byB[c[0]]||0)}</td><td>${esc(c[2])}</td><td>${esc(c[3])}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
