@@ -1,6 +1,7 @@
 # Unicol Glue Line — video series
 
-- `EP01_*_Script.md/.docx` — narration script, storyboard and TDS fact check.
+- `EP01_*_Script.md/.docx` — Episode 1 (membrane pressing, Nunipur 7029): narration script, storyboard and TDS fact check.
+- `EP02_*_Script.md` — Episode 2 (edge banding, Unibord 607M EVA hot melt): script only; animation not built yet.
 - `engine/ep01.html` — the animation, drawn frame by frame in code (no stock footage).
 - `engine/render.js` — renders it to MP4 with Playwright + ffmpeg.
 - `assets/` — Unicol logo and open-licence fonts (Barlow Condensed, Source Sans 3; SIL OFL).
