@@ -4,7 +4,7 @@
 | | |
 |---|---|
 | **Format** | 1080 × 1920 (9:16) master · 1080 × 1350 (4:5) LinkedIn cut |
-| **Target length** | ~2 min 15 s (narration ~300 words at ~140 words/min) |
+| **Target length** | ~2 min 30 s (narration ~360 words at ~140 words/min; Ep. 1 is ~335) |
 | **Source** | Unibord 607M TDS rev. 03, November 2017 (newest TDS in the Unicol Shared Folder) |
 | **Colour code** | EVA hot melt = amber on Unicol navy (#004288) |
 | **Status** | DRAFT v1 for MD review |
