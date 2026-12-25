@@ -18,13 +18,18 @@ One file serves every dealer. The dealer is selected by a `?dealer=` parameter i
 |---|---|
 | Unicol direct | `https://tejashm.github.io/Unicol-India-Catalog/` |
 | Siddhi Vinayak Trading Co. | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=svtco` |
-| Saptagiri Interio Products | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=saptagiri` |
+| Sapthagiri Interio Products | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=saptagiri` |
 | Yash Tooling | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=yashtooling` |
 | Yash Tooling System | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=yashtoolingsystem` |
 | Anushka Sales | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=anushka` |
-| Safalta Trading Co | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=safalta` |
+| Moduraw Solutions (Gurugram; old `?dealer=safalta` link still works) | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=moduraw` |
 | Shail Distributors (Indore) | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=shail` |
 | Atharv Sales (Jaipur) | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=atharv` |
+| Auro Marketing (Coimbatore) | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=auro` |
+| Zervteq (South Kerala) | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=zervteq` |
+| Prebin Engineering (Kannur) | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=prebin` |
+| Hasanaly Fasanaly (Ahmedabad) | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=hasanaly` |
+| Navyug Enterprises (Faridabad) | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=navyug` |
 
 ## Adding a new dealer
 
