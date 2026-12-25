@@ -26,9 +26,9 @@ One file serves every dealer. The dealer is selected by a `?dealer=` parameter i
 | Shail Distributors (Indore) | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=shail` |
 | Atharv Sales (Jaipur) | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=atharv` |
 | Auro Marketing (Coimbatore) | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=auro` |
-| Zervteq (South Kerala) | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=zervteq` |
+| Zervteq LLP (South Kerala) | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=zervteq` |
 | Prebin Engineering (Kannur) | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=prebin` |
-| Hasanaly Fasanaly (Ahmedabad) | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=hasanaly` |
+| Hasanaly Fazalaly Lokhandwala (Ahmedabad) | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=hasanaly` |
 | Navyug Enterprises (Faridabad) | `https://tejashm.github.io/Unicol-India-Catalog/?dealer=navyug` |
 
 ## Adding a new dealer
